@@ -41,6 +41,7 @@ sealed record Game(long appid, string name, [property: JsonIgnore] Phase Phase, 
 sealed class Transfer
 {
     static readonly Regex Events = new(@"^\[([0-9 :\-]+)\] (?:AppID (\d+) (update started : download (\d+)/(\d+)|update canceled|scheduler finished|state changed : .*|App update changed : .*)|Current download rate: ([\d.]+) Mbps)", RegexOptions.Multiline | RegexOptions.Compiled);
+    const int BytesPerMegabyte = 1_000_000;
     const int MaxRead = 4 * 1024 * 1024;
     readonly Queue<double> history = new();
     long offset, id, total, highWater;
@@ -110,12 +111,12 @@ sealed class Transfer
             {
                 if (id == 0 || phase is Phase.Installing or Phase.Paused || !double.TryParse(g[6].Value, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var sample) || !double.IsFinite(sample))
                     continue;
-                rate = sample;
+                rate = sample / 8; // Steam logs Mbps. All rates downstream are decimal MB/s.
                 history.Enqueue(rate);
                 if (history.Count > 30)
                     history.Dequeue();
                 // Steam normally samples once per minute. Do not extrapolate through long gaps.
-                bytes += Math.Clamp((t - last).TotalSeconds, 0, 90) * rate * 125000;
+                bytes += Math.Clamp((t - last).TotalSeconds, 0, 90) * rate * BytesPerMegabyte;
                 last = t;
                 phase = rate > 0 ? Phase.Downloading : Phase.Starting;
                 continue;
@@ -171,7 +172,7 @@ sealed class Transfer
     }
 
     // Steam pauses rate samples during disk work. Bank only the interval since the last sample.
-    void Accumulate(DateTime time) => bytes += Math.Clamp((time - last).TotalSeconds, 0, 65) * rate * 125000;
+    void Accumulate(DateTime time) => bytes += Math.Clamp((time - last).TotalSeconds, 0, 65) * rate * BytesPerMegabyte;
 
     public Game Apply(Game game)
     {
@@ -180,7 +181,7 @@ sealed class Transfer
             return game;
         if (game.Phase == Phase.Paused && phase != Phase.Paused) return game;
         Speed = rate;
-        long estimate = (long)Math.Min(total * .999, bytes + Math.Min(age, 65) * rate * 125000);
+        long estimate = (long)Math.Min(total * .999, bytes + Math.Min(age, 65) * rate * BytesPerMegabyte);
         highWater = Math.Max(highWater, estimate);
         return game with
         {

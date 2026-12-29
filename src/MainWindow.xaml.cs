@@ -312,7 +312,7 @@ public partial class MainWindow : Window
             Graph();
         }
 
-        Rate.Text = $"{data.Rate:0.0} Mbit/s";
+        Rate.Text = $"{data.Rate:0.0} MB/s";
         Stamp.Text = "Updated " + data.Time.ToLongTimeString();
         int count = data.Games.Count;
         QueueTitle.Text = count == 0 ? "Queue" : "Queue  ·  " + count;
@@ -337,15 +337,15 @@ public partial class MainWindow : Window
         double peak = samples.DefaultIfEmpty().Max();
         if (samples.Length > 1)
             for (int i = 0; i < samples.Length; i++)
-                points.Add(new Point(i * width / (samples.Length - 1), height - 2 - (height - 8) * samples[i] / Math.Max(1, peak)));
+                points.Add(new Point(i * width / (samples.Length - 1), height - 2 - (height - 8) * samples[i] / (peak > 0 ? peak : 1)));
         Line.Points = points;
         var fill = points.Clone();
         fill.Add(new Point(width, height));
         fill.Add(new Point(0, height));
         Area.Points = fill;
         NoData.Visibility = points.Count > 0 ? Visibility.Collapsed : Visibility.Visible;
-        Peak.Text = peak > 0 ? $"Peak  {peak:0.0} Mbit/s" : "";
-        var summary = samples.Length < 2 ? "Waiting for speed samples" : $"Download speed changed from {samples[0]:0.0} to {samples[^1]:0.0} megabits per second across {samples.Length} samples. Peak {peak:0.0}.";
+        Peak.Text = peak > 0 ? $"Peak  {peak:0.0} MB/s" : "";
+        var summary = samples.Length < 2 ? "Waiting for speed samples" : $"Download speed changed from {samples[0]:0.0} to {samples[^1]:0.0} megabytes per second across {samples.Length} samples. Peak {peak:0.0}.";
         AutomationProperties.SetName(plot, summary);
         AutomationProperties.SetHelpText(Rate, summary);
         Samples.Text = samples.Length > 1 ? $"Last {samples.Length} samples" : "";

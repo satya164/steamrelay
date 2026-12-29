@@ -11,7 +11,7 @@ sealed class HomeAssistant(Settings settings)
         new("current","Current game","gamepad-variant"),
         new("progress","Progress","progress-download","%"),
         new("status","Status","download"),
-        new("speed","Speed","speedometer","Mbit/s"),
+        new("speed","Speed","speedometer","MB/s"),
         new("estimated","Progress source","information-outline")
     ];
     public string Topic => "steamrelay/" + settings.DeviceId;

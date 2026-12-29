@@ -34,7 +34,8 @@ public sealed class RelayTests : IDisposable
         Assert.Contains("libraryfolders", scanner.Warning);
         File.AppendAllText(log, Line(0, "AppID 42 App update changed : Running Update,Downloading,Staging,") + Line(0, "Current download rate: 66.524 Mbps"));
         Assert.Equal(Phase.Downloading, scanner.Scan(folder).Single().Phase);
-        Assert.Equal(66.524, scanner.rate);
+        Assert.Equal(8.3155, scanner.rate, 4);
+        Assert.Equal(scanner.rate, scanner.samples.Last());
         scanner.Scan(folder);
         Assert.Equal(2, scanner.samples.Length);
         File.WriteAllText(manifest, "{");
@@ -105,6 +106,18 @@ public sealed class RelayTests : IDisposable
     public void PortLimits(int port, bool valid) => Assert.Equal(valid, new Settings { root = folder, port = port }.Validate() == null);
 
     internal static Snapshot Data(long done) => new([new Game(42, "Sample", Phase.Downloading, 1000, done, true)], 10, 1, [], "", DateTime.Now);
+    [Fact]
+    public void SpeedSensorReportsMegabytesPerSecond()
+    {
+        var ha = new HomeAssistant(new Settings());
+        var sensor = ha.Discovery().Single(x => x.Topic.EndsWith("/speed/config"));
+        using var config = JsonDocument.Parse(sensor.Payload);
+        Assert.Equal("MB/s", config.RootElement.GetProperty("unit_of_measurement").GetString());
+        var state = ha.Changes(Data(100) with { Rate = 1.25 }, false, 0).Single(x => x.Topic.EndsWith("/state"));
+        using var payload = JsonDocument.Parse(state.Payload);
+        Assert.Equal(1.25, payload.RootElement.GetProperty("speed").GetDouble());
+    }
+
     [Fact]
     public void AttributeTrafficIsBoundedAndStateStaysFresh()
     {

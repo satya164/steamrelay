@@ -6,7 +6,7 @@
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
-    <Version>9.0.1</Version>
+    <Version>9.0.2</Version>
     <ApplicationIcon>SteamRelay.ico</ApplicationIcon>
 
     <PublishSingleFile>true</PublishSingleFile>

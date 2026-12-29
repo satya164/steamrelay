@@ -1,0 +1,15 @@
+type: markdown
+title: Steam downloads
+content: |
+  {% set sensor = 'sensor.replace_with_downloads_entity' %}
+  {% if states(sensor) in ['unknown','unavailable'] %}
+  Steam Relay is offline or the sensor ID needs updating.
+  {% else %}
+  {% for game in state_attr(sensor, 'downloads') or [] %}
+  **{{ game.name | e }}** · {{ game.status }}  
+  {% if game.total > 0 %}{{ '~' if game.estimated else '' }}{{ game.progress }}% · {{ (game.downloaded / 1000000000) | round(2) }} / {{ (game.total / 1000000000) | round(2) }} GB{% else %}Waiting for download size{% endif %}
+
+  {% else %}
+  No pending downloads.
+  {% endfor %}
+  {% endif %}

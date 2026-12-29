@@ -1,0 +1,12 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+TestResults/
+artifacts/
+settings.json*
+*.log
+*.pfx
+.env
+.DS_Store

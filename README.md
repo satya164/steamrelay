@@ -2,6 +2,10 @@
 
 Monitor Steam downloads on your Windows PC from Home Assistant.
 
+![Steam download queue and speed graph](docs/downloads.png)
+
+![Home Assistant settings](docs/settings.png)
+
 ## Features
 
 - Download queue, progress, and speed in Home Assistant.
@@ -9,6 +13,8 @@ Monitor Steam downloads on your Windows PC from Home Assistant.
 - Automatic device discovery over MQTT.
 
 ## Setup
+
+Download the [latest nightly build](https://github.com/satya164/steamrelay/releases/latest/download/SteamRelay-win-x64.zip), extract the zip file and run `SteamRelay.exe`.
 
 You'll need to set up the [MQTT integration](https://www.home-assistant.io/integrations/mqtt/) in Home Assistant and connect Steam Relay to the same broker.
 
